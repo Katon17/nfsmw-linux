@@ -110,13 +110,22 @@ command -v python3 >/dev/null 2>&1 || MISSING_TOOLS+=("python3")
 
 if [[ ${#MISSING_TOOLS[@]} -gt 0 ]]; then
     if command -v steamos-readonly >/dev/null 2>&1 || grep -qi "steamos" /etc/os-release 2>/dev/null; then
-        fail "Compiler toolchain (${MISSING_TOOLS[*]}) belum terpasang di Steam Deck.\n\nOpsi 1 (Paling Mudah - Tanpa Terminal di Steam Deck):\nJika sudah pernah menjalankan game di PC Linux, cukup salin folder '~/.local/share/nfsmw-linux' dari PC ke Steam Deck.\n\nOpsi 2 (Instalasi via Terminal Konsole Steam Deck):\n  sudo steamos-readonly disable\n  sudo pacman-key --init && sudo pacman-key --populate archlinux holo\n  sudo pacman -Sy --noconfirm clang lld python\n  sudo steamos-readonly enable"
+        fail "Compiler toolchain (${MISSING_TOOLS[*]}) belum terpasang di Steam Deck.\n\nOpsi 1 (Paling Mudah - Tanpa Terminal di Steam Deck):\nJika sudah pernah menjalankan game di PC Linux, cukup salin folder '~/.local/share/nfsmw-linux' dari PC ke Steam Deck.\n\nOpsi 2 (Instalasi via Terminal Konsole Steam Deck):\n  sudo steamos-readonly disable\n  sudo pacman-key --init && sudo pacman-key --populate archlinux holo\n  sudo pacman -S --noconfirm --overwrite='*' glibc linux-api-headers clang lld python\n  sudo steamos-readonly enable"
     elif command -v pacman >/dev/null 2>&1; then
         fail "Toolchain tidak lengkap (${MISSING_TOOLS[*]}). Pada Arch Linux, instal via:\n  sudo pacman -S clang lld python"
     elif command -v dnf >/dev/null 2>&1; then
         fail "Toolchain tidak lengkap (${MISSING_TOOLS[*]}). Pada Fedora / Nobara, instal via:\n  sudo dnf install clang lld python3"
     else
         fail "Toolchain tidak lengkap (${MISSING_TOOLS[*]}). Pada Ubuntu / Linux Mint / Debian, instal via:\n  sudo apt install clang lld python3"
+    fi
+fi
+
+# Check if C++ standard library / glibc development headers are available
+if ! echo '#include <cmath>' | "$CXX" -x c++ -c - -o /dev/null 2>/dev/null; then
+    if command -v steamos-readonly >/dev/null 2>&1 || grep -qi "steamos" /etc/os-release 2>/dev/null; then
+        fail "Header C++ sistem (glibc/linux-api-headers) hilang di SteamOS.\nValve menghapus folder /usr/include secara default.\n\nUntuk memperbaikinya di Konsole:\n  sudo steamos-readonly disable\n  sudo pacman -S --noconfirm --overwrite='*' glibc linux-api-headers\n  sudo steamos-readonly enable\n\nAtau salin folder '~/.local/share/nfsmw-linux' dari PC Linux yang sudah ada."
+    else
+        fail "Header C++ standar (<cmath>) tidak ditemukan. Pastikan paket glibc / build-essential / base-devel sudah terpasang."
     fi
 fi
 
@@ -277,9 +286,13 @@ TOTAL=${#SOURCES[@]}
 
 if [[ -z $JOBS ]]; then
     MEM_GB=$(awk '/MemAvailable/ {printf "%d", $2/1048576}' /proc/meminfo)
-    JOBS=$(( (MEM_GB - 1) / 2 ))
+    JOBS=$(( (MEM_GB - 1) / 3 ))
     (( JOBS < 1 )) && JOBS=1
     (( JOBS > $(nproc) )) && JOBS=$(nproc)
+    # Steam Deck has 16GB unified RAM shared with VRAM; cap at 2 jobs to guarantee no OOM crash
+    if command -v steamos-readonly >/dev/null 2>&1 || grep -qi "steamos" /etc/os-release 2>/dev/null; then
+        (( JOBS > 2 )) && JOBS=2
+    fi
 fi
 
 DONE=$(find "$OBJ" -name '*.o' 2>/dev/null | wc -l || echo 0)
@@ -328,7 +341,10 @@ else
     wait $CPID; RC=$?
     echo ""
 fi
-(( RC == 0 )) || fail "Kompilasi gagal (memori tidak cukup? Coba: nfsmw-linux-build --jobs 1). Cek log: $LOG"
+if (( RC != 0 )); then
+    LOG_TAIL=$(tail -n 12 "$LOG" 2>/dev/null || echo "")
+    fail "Kompilasi modul gagal:\n\n$LOG_TAIL\n\nJika kehabisan RAM, coba jalankan: nfsmw-linux-build --jobs 1\nLog lengkap: $LOG"
+fi
 
 # ------------------------------------------------------------------ Step 3: Link
 say "[3/3] Melakukan linking binary Linux native (MOSTWANTED)..."

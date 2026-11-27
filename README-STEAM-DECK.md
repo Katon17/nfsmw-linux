@@ -10,13 +10,13 @@ Cara Pasang:
 3. Di Steam, klik Games -> Add a Non-Steam Game, pilih file AppImage.
 4. Buka game lewat Gaming Mode, lalu pilih file ISO Xbox kamu.
 
-Kalau pacman error saat compile di Steam Deck:
-Valve mengunci filesystem SteamOS dan membiarkan Arch keyring kosong. Buka Konsole di Desktop Mode dan jalankan:
+Kalau compile error atau pacman bermasalah di Steam Deck:
+Valve mengunci filesystem SteamOS dan menghapus header /usr/include secara default. Buka Konsole di Desktop Mode dan jalankan:
 ```bash
 sudo steamos-readonly disable
 sudo pacman-key --init
 sudo pacman-key --populate archlinux holo
-sudo pacman -Sy --noconfirm clang lld python
+sudo pacman -S --noconfirm --overwrite='*' glibc linux-api-headers clang lld python
 sudo steamos-readonly enable
 ```
 Setelah itu buka lagi AppImage-nya.
