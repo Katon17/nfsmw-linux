@@ -40,29 +40,19 @@ A native port gives you a single Vulkan binary that runs on Linux directly. That
 
 ## 🎮 Installation
 
-Builds are available under releases on GitHub. You will need your own Xbox game ISO to build it. On Debian or Mint, install the deb file and launch the game. On Steam Deck, add the AppImage as a non-Steam game in desktop mode.
-
-Check [README-STEAM-DECK.md](README-STEAM-DECK.md) for SteamOS details.
+Prebuilt packages are available on the GitHub releases page. An original Xbox game ISO is required to extract the game assets. On Debian, Ubuntu, or Linux Mint, install the `.deb` package and launch the game from your application menu. On Steam Deck, add the AppImage as a non-Steam game in desktop mode (see [README-STEAM-DECK.md](README-STEAM-DECK.md)).
 
 ---
 
 ## 📊 Performance & Hardware
 
-Tested and working on:
-- Linux Mint
-- Ubuntu
-- Pop!_OS
-- MX Linux
-- Zorin OS
-- Debian
-
-Running native on an old ThinkPad X270 (HD 620) at 60 FPS without Wine.
+Tested and working on Linux Mint, Ubuntu, Pop!_OS, MX Linux, Zorin OS, and Debian. On an older ThinkPad X270 with Intel HD 620 graphics, the game runs smoothly at 60 FPS without Wine.
 
 ---
 
 ## 🎮 Controls
 
-The game uses WASD for driving and Spacebar for the handbrake. Standard gamepads are supported natively. If you want to change button bindings, press F10 while playing.
+Driving uses WASD for steering and throttle, and Spacebar for the handbrake. Standard gamepads are detected automatically upon connecting. Press F10 while the game is running to customize key bindings.
 
 ---
 
@@ -74,29 +64,13 @@ cd nfsmw-linux
 ./build-from-source.sh --deb
 ```
 
-The resulting package will be generated at `release/nfsmw-linux_0.1.13_amd64.deb`.
-
----
-
-## 🔧 Troubleshooting
-
-Step 3/3 linking errors:
-If you see undefined symbols during compilation, make sure you are on v0.1.13 or rebuild with:
-```bash
-nfsmw-linux --rebuild
-```
-
-Prologue cutscene:
-You can skip the prologue cutscene with Spacebar or Enter. You can also clear shader cache with:
-```bash
-nfsmw-linux --clean-cache
-```
+The compiled package is saved to `release/nfsmw-linux_0.1.13_amd64.deb`.
 
 ---
 
 ## 📁 File Locations
 
-Save games and mostwanted.toml are placed under `~/.local/share/nfsmw-linux`. You do not have to worry about updates overwriting your career progress.
+Save files and `mostwanted.toml` configuration are stored in `~/.local/share/nfsmw-linux`. Updating to newer packages will preserve your career save data.
 
 ---
 

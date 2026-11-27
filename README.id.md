@@ -40,29 +40,19 @@ Port native langsung menghasilkan satu biner Vulkan yang jalan di Linux tanpa em
 
 ## 🎮 Cara Pasang
 
-Paket instalasi ada di halaman releases GitHub. Kamu butuh file ISO game Xbox sendiri untuk memainkannya. Di Debian atau Mint, pasang file deb lalu jalankan gamenya. Di Steam Deck, tambahkan file AppImage sebagai non-Steam game di desktop mode.
-
-Panduan lengkap SteamOS ada di [README-STEAM-DECK.md](README-STEAM-DECK.md).
+Paket instalasi siap pakai tersedia di halaman releases GitHub. Kamu butuh file ISO game Xbox sendiri untuk mengekstrak aset game. Di Debian, Ubuntu, atau Linux Mint, pasang paket `.deb` lalu jalankan game dari menu aplikasi. Di Steam Deck, tambahkan file AppImage sebagai non-Steam game di desktop mode (lihat [README-STEAM-DECK.md](README-STEAM-DECK.md)).
 
 ---
 
 ## 📊 Performa & Spesifikasi Perangkat
 
-Sudah dites jalan lancar di:
-- Linux Mint
-- Ubuntu
-- Pop!_OS
-- MX Linux
-- Zorin OS
-- Debian
-
-Di ThinkPad X270 lawas (Intel HD 620), game jalan lancar di 60 FPS tanpa Wine.
+Sudah dites jalan lancar di Linux Mint, Ubuntu, Pop!_OS, MX Linux, Zorin OS, dan Debian. Di ThinkPad X270 lawas (Intel HD 620), game jalan mulus di 60 FPS tanpa Wine.
 
 ---
 
 ## 🎮 Kontrol
 
-Game ini pakai tombol WASD untuk stir dan gas, serta Spasi untuk rem tangan. Gamepad standar langsung kedeteksi otomatis. Kalau mau ganti konfigurasi tombol, tinggal tekan F10 pas game jalan.
+Game ini pakai tombol WASD untuk stir dan gas, serta Spasi untuk rem tangan. Gamepad standar langsung terdeteksi otomatis. Untuk mengubah konfigurasi tombol, tekan F10 saat game berjalan.
 
 ---
 
@@ -78,25 +68,9 @@ Paket `.deb` hasil kompilasi akan tersimpan di `release/nfsmw-linux_0.1.13_amd64
 
 ---
 
-## 🔧 Pemecahan Masalah (Troubleshooting)
-
-Error linking di Step 3/3:
-Kalau muncul undefined symbol saat compile, pastikan pakai versi v0.1.13 atau rebuild dengan:
-```bash
-nfsmw-linux --rebuild
-```
-
-Cutscene prolog:
-Kamu bisa lewati video prolog pakai tombol Spacebar atau Enter. Kalau mau bersihkan cache shader:
-```bash
-nfsmw-linux --clean-cache
-```
-
----
-
 ## 📁 Lokasi Berkas
 
-File save dan mostwanted.toml tersimpan di `~/.local/share/nfsmw-linux`. Jadi update versi tidak akan menimpa progress career kamu.
+File save dan konfigurasi `mostwanted.toml` tersimpan di `~/.local/share/nfsmw-linux`. Jadi update versi baru tidak akan menimpa progress career kamu.
 
 ---
 
