@@ -110,7 +110,7 @@ command -v python3 >/dev/null 2>&1 || MISSING_TOOLS+=("python3")
 
 if [[ ${#MISSING_TOOLS[@]} -gt 0 ]]; then
     if command -v steamos-readonly >/dev/null 2>&1 || grep -qi "steamos" /etc/os-release 2>/dev/null; then
-        fail "Compiler toolchain (${MISSING_TOOLS[*]}) belum terpasang di Steam Deck.\n\nOpsi 1 (Paling Mudah - Tanpa Terminal di Steam Deck):\nJika sudah pernah menjalankan game di PC Linux, cukup salin folder '~/.local/share/nfsmw-linux' dari PC ke Steam Deck.\n\nOpsi 2 (Instalasi via Terminal Konsole Steam Deck):\n  sudo steamos-readonly disable\n  sudo pacman-key --init && sudo pacman-key --populate archlinux holo\n  sudo pacman -S --noconfirm --overwrite='*' glibc linux-api-headers clang lld python\n  sudo steamos-readonly enable"
+        fail "Compiler toolchain (${MISSING_TOOLS[*]}) belum terpasang di Steam Deck.\n\nOpsi 1 (Paling Mudah - Tanpa Terminal di Steam Deck):\nJika sudah pernah menjalankan game di PC Linux, cukup salin folder '~/.local/share/nfsmw-linux' dari PC ke Steam Deck.\n\nOpsi 2 (Instalasi via Terminal Konsole Steam Deck):\n  sudo steamos-readonly disable\n  sudo pacman-key --init && sudo pacman-key --populate archlinux holo\n  sudo pacman -S --noconfirm --overwrite='*' glibc linux-api-headers gcc clang lld python\n  sudo steamos-readonly enable"
     elif command -v pacman >/dev/null 2>&1; then
         fail "Toolchain tidak lengkap (${MISSING_TOOLS[*]}). Pada Arch Linux, instal via:\n  sudo pacman -S clang lld python"
     elif command -v dnf >/dev/null 2>&1; then
@@ -123,7 +123,7 @@ fi
 # Check if C++ standard library / glibc development headers are available
 if ! echo '#include <cmath>' | "$CXX" -x c++ -c - -o /dev/null 2>/dev/null; then
     if command -v steamos-readonly >/dev/null 2>&1 || grep -qi "steamos" /etc/os-release 2>/dev/null; then
-        fail "Header C++ sistem (glibc/linux-api-headers) hilang di SteamOS.\nValve menghapus folder /usr/include secara default.\n\nUntuk memperbaikinya di Konsole:\n  sudo steamos-readonly disable\n  sudo pacman -S --noconfirm --overwrite='*' glibc linux-api-headers\n  sudo steamos-readonly enable\n\nAtau salin folder '~/.local/share/nfsmw-linux' dari PC Linux yang sudah ada."
+        fail "Header C++ sistem (glibc/linux-api-headers/gcc) hilang di SteamOS.\nValve menghapus folder /usr/include secara default.\n\nUntuk memperbaikinya di Konsole:\n  sudo steamos-readonly disable\n  sudo pacman -S --noconfirm --overwrite='*' glibc linux-api-headers gcc\n  sudo steamos-readonly enable\n\nAtau salin folder '~/.local/share/nfsmw-linux' dari PC Linux yang sudah ada."
     else
         fail "Header C++ standar (<cmath>) tidak ditemukan. Pastikan paket glibc / build-essential / base-devel sudah terpasang."
     fi

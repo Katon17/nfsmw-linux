@@ -16,7 +16,7 @@ Valve mengunci filesystem SteamOS dan menghapus header /usr/include secara defau
 sudo steamos-readonly disable
 sudo pacman-key --init
 sudo pacman-key --populate archlinux holo
-sudo pacman -S --noconfirm --overwrite='*' glibc linux-api-headers clang lld python
+sudo pacman -S --noconfirm --overwrite='*' glibc linux-api-headers gcc clang lld python
 sudo steamos-readonly enable
 ```
 Setelah itu buka lagi AppImage-nya.
