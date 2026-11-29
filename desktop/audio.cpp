@@ -18,8 +18,8 @@ namespace {
 constexpr float kCentreFold = 0.707f;
 constexpr float kDownmixScale = 0.75f;    // headroom scaling to prevent flat-top clipping distortion
 constexpr uint32_t kBlock = kRate / 100;  // frames the mixer renders a call: 10 ms (480 frames)
-// 60 ms buffer cushion (2880 frames = 23,040 bytes)
-constexpr int kTargetQueuedBytes = (int(kRate) * 6 / 100) * 2 * int(sizeof(float));
+// 120 ms buffer cushion (5760 frames = 46,080 bytes) to prevent starvation under Linux CPU scheduler jitter
+constexpr int kTargetQueuedBytes = (int(kRate) * 12 / 100) * 2 * int(sizeof(float));
 
 std::atomic<uint32_t> g_mode{kOutputAuto};
 std::atomic<bool> g_paused{false};
@@ -72,17 +72,18 @@ void StartOutput(std::function<void(float*, uint32_t)> render) {
         LOGE("audio: no output device, no sound: %s", SDL_GetError());
         return;
     }
-    LOGI("audio: %s output through %s (decoupled worker thread, 60ms cushion)",
+    LOGI("audio: %s output through %s (decoupled worker thread, 120ms cushion)",
          IsSurround() ? "5.1 folded to stereo" : "stereo", SDL_GetCurrentAudioDriver());
 
     g_running = true;
     g_audio_thread = std::thread([render = std::move(render)] {
+        SDL_SetCurrentThreadPriority(SDL_THREAD_PRIORITY_HIGH);
         std::vector<float> mix(kBlock * kChannels);
         std::vector<float> out;
         out.reserve(kBlock * 2);
 
-        // Pre-fill stream with 60 ms cushion so audio starts smoothly without an initial underrun pop
-        for (int i = 0; i < 6; i++) {
+        // Pre-fill stream with 120 ms cushion so audio starts smoothly without an initial underrun pop
+        for (int i = 0; i < 12; i++) {
             render(mix.data(), kBlock);
             Fold(mix.data(), kBlock, g_mode == kOutputMono, out);
             SDL_PutAudioStreamData(g_stream, out.data(), int(out.size() * sizeof(float)));
@@ -98,15 +99,14 @@ void StartOutput(std::function<void(float*, uint32_t)> render) {
             }
 
             int queued = SDL_GetAudioStreamQueued(g_stream);
-            if (queued >= kTargetQueuedBytes) {
-                std::this_thread::sleep_for(std::chrono::milliseconds(3));
-                continue;
+            if (queued < kTargetQueuedBytes) {
+                render(mix.data(), kBlock);
+                Fold(mix.data(), kBlock, g_mode == kOutputMono, out);
+                SDL_PutAudioStreamData(g_stream, out.data(), int(out.size() * sizeof(float)));
+                out.clear();
+            } else {
+                std::this_thread::sleep_for(std::chrono::milliseconds(4));
             }
-
-            render(mix.data(), kBlock);
-            Fold(mix.data(), kBlock, g_mode == kOutputMono, out);
-            SDL_PutAudioStreamData(g_stream, out.data(), int(out.size() * sizeof(float)));
-            out.clear();
         }
     });
     g_audio_thread.detach();
