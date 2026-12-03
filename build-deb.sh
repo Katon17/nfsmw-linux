@@ -69,6 +69,9 @@ install -m 644 packaging/README.Debian "$PKG/usr/share/doc/nfsmw-linux/README"
     echo "This package contains NO game code, binaries, or EA proprietary assets."
     echo "Need for Speed: Most Wanted is © Electronic Arts / EA Black Box."
     echo ""
+    echo "== AI Assistance & Collaboration =="
+    echo "Claude, Gemini, GPT, Muse, Qwen, Hy, Kimi, Inkling, Grok, MiMo, DeepSeek, GLM, MiniMax, Step, Mistral, Beam, Spark, Nemotron, Solar"
+    echo ""
     echo "== MostWanted-Android Host Runtime =="; cat LICENSE 2>/dev/null || echo "MIT License"; echo
     echo "== XboxXBE-Recomp SDK =="; cat sdk/LICENSE 2>/dev/null || echo "MIT License"; echo
     echo "== Third Party Libraries =="

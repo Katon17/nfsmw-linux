@@ -416,7 +416,8 @@ int main(int, char**) {
 
     std::string title = Utf8(app::kGame.title);
     const app::Settings& set = app::Get();
-    bool windowed = set.display_mode == app::DisplayMode::Windowed || std::getenv("BLACK_WINDOWED");
+    bool windowed = set.display_mode == app::DisplayMode::Windowed || std::getenv("NFSMW_WINDOWED") ||
+                    std::getenv("BLACK_WINDOWED");
     int ww = windowed && set.width ? int(set.width) : 1280, wh = windowed && set.height ? int(set.height) : 720;
     g_window = SDL_CreateWindow(title.c_str(), ww, wh,
                                 (windowed ? SDL_WINDOW_RESIZABLE : SDL_WINDOW_FULLSCREEN) | SDL_WINDOW_VULKAN |

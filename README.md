@@ -52,7 +52,7 @@ Tested and working on Linux Mint, Ubuntu, Pop!_OS, MX Linux, Zorin OS, and Debia
 
 ## 🎮 Controls
 
-Driving uses WASD for steering and throttle, and Spacebar for the handbrake. Standard gamepads are detected automatically upon connecting. Press F10 while the game is running to customize key bindings.
+Driving uses WASD for steering and throttle, and Spacebar for the handbrake. Standard gamepads are detected automatically upon connecting. Press F10 while the game is running to customize key bindings. Press F11 or Alt+Enter to switch between fullscreen and windowed mode (or launch with `nfsmw-linux --windowed`).
 
 ---
 
@@ -86,6 +86,7 @@ Save files and `mostwanted.toml` configuration are stored in `~/.local/share/nfs
 ## 📜 Credits & Disclaimer
 
 * **Linux Desktop Maintainer**: [Katon Bagaskoro (@Katon17)](https://github.com/Katon17)
+* **AI Assistance & Collaboration**: Claude, Gemini, GPT, Muse, Qwen, Hy, Kimi, Inkling, Grok, MiMo, DeepSeek, GLM, MiniMax, Step, Mistral, Beam, Spark, Nemotron, Solar.
 * **Upstream Android Host Runtime**: [RanggaCasper/MostWanted-Android](https://github.com/RanggaCasper/MostWanted-Android)
 * **Xbox Static Recompiler**: [TGP482/XboxXBE-Recomp](https://github.com/TGP482/XboxXBE-Recomp)
 * **SpeedBreaker Project**: [SpeedBreakerProject/speedbreaker](https://github.com/SpeedBreakerProject/speedbreaker)

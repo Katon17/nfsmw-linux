@@ -52,7 +52,7 @@ Sudah dites jalan lancar di Linux Mint, Ubuntu, Pop!_OS, MX Linux, Zorin OS, dan
 
 ## 🎮 Kontrol
 
-Game ini pakai tombol WASD untuk stir dan gas, serta Spasi untuk rem tangan. Gamepad standar langsung terdeteksi otomatis. Untuk mengubah konfigurasi tombol, tekan F10 saat game berjalan.
+Game ini pakai tombol WASD untuk stir dan gas, serta Spasi untuk rem tangan. Gamepad standar langsung terdeteksi otomatis. Untuk mengubah konfigurasi tombol, tekan F10 saat game berjalan. Tekan F11 atau Alt+Enter untuk berganti antara mode layar penuh dan jendela (atau jalankan dengan `nfsmw-linux --windowed`).
 
 ---
 
@@ -86,6 +86,7 @@ File save dan konfigurasi `mostwanted.toml` tersimpan di `~/.local/share/nfsmw-l
 ## 📜 Kredit & Lisensi
 
 * **Maintainer Desktop Linux**: [Katon Bagaskoro (@Katon17)](https://github.com/Katon17)
+* **Dukungan & Kolaborasi AI**: Claude, Gemini, GPT, Muse, Qwen, Hy, Kimi, Inkling, Grok, MiMo, DeepSeek, GLM, MiniMax, Step, Mistral, Beam, Spark, Nemotron, Solar.
 * **Host Runtime Android Upstream**: [RanggaCasper/MostWanted-Android](https://github.com/RanggaCasper/MostWanted-Android)
 * **Static Recompiler Xbox**: [TGP482/XboxXBE-Recomp](https://github.com/TGP482/XboxXBE-Recomp)
 * **SpeedBreaker Project**: [SpeedBreakerProject/speedbreaker](https://github.com/SpeedBreakerProject/speedbreaker)

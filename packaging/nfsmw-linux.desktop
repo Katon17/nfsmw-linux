@@ -9,3 +9,8 @@ Categories=Game;ArcadeGame;ActionGame;
 Keywords=nfs;nfsmw;mostwanted;racing;ea;xbox;recomp;
 StartupNotify=true
 StartupWMClass=nfsmw-linux
+Actions=Windowed;
+
+[Desktop Action Windowed]
+Name=Play in Windowed Mode
+Exec=nfsmw-linux --windowed

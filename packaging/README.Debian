@@ -50,6 +50,7 @@ Controls:
   - SpeedBreaker: Left Alt / Keypad 0
   - Look Back: C / Middle Mouse Button
   - Pause Menu: Esc / Enter
+  - Toggle Windowed / Fullscreen: F11 or Alt+Enter
 • Gamepads:
   - Full native hot-plug support for Xbox, DualShock/DualSense, and generic controllers
   - Right Trigger: Throttle
@@ -58,3 +59,14 @@ Controls:
   - A / Cross: Handbrake
   - X / Square: Nitrous
   - B / Circle: SpeedBreaker
+
+Windowed Mode:
+--------------
+You can toggle between Fullscreen and Windowed mode at any time using F11 or Alt+Enter,
+or launch directly in windowed mode from the terminal or application menu shortcut:
+  nfsmw-linux --windowed
+
+Credits & AI Collaboration:
+---------------------------
+• Maintainer: Katon Bagaskoro (@Katon17)
+• AI Assistance: Claude, Gemini, GPT, Muse, Qwen, Hy, Kimi, Inkling, Grok, MiMo, DeepSeek, GLM, MiniMax, Step, Mistral, Beam, Spark, Nemotron, Solar.

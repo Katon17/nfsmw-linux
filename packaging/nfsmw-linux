@@ -42,9 +42,9 @@ CLEAN_CACHE=0
 ARGS=()
 for a in "$@"; do
     case "$a" in
-        --windowed) export NFSMW_WINDOWED=1 ;;
+        --windowed) export NFSMW_WINDOWED=1; export BLACK_WINDOWED=1 ;;
         --borderless) export NFSMW_BORDERLESS=1 ;;
-        --fullscreen) export NFSMW_FULLSCREEN=1 ;;
+        --fullscreen) export NFSMW_FULLSCREEN=1; unset NFSMW_WINDOWED; unset BLACK_WINDOWED ;;
         --rebuild) REBUILD=1 ;;
         --change-iso) CHANGE_ISO=1 ;;
         --clean-cache) CLEAN_CACHE=1 ;;

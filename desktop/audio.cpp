@@ -4,6 +4,7 @@
 #include <algorithm>
 #include <atomic>
 #include <chrono>
+#include <cmath>
 #include <mutex>
 #include <thread>
 #include <vector>
@@ -16,7 +17,7 @@ namespace audio {
 namespace {
 
 constexpr float kCentreFold = 0.707f;
-constexpr float kDownmixScale = 0.75f;    // headroom scaling to prevent flat-top clipping distortion
+constexpr float kDownmixScale = 0.60f;    // increased dynamic headroom for multi-car race engine sums
 constexpr uint32_t kBlock = kRate / 100;  // frames the mixer renders a call: 10 ms (480 frames)
 // 120 ms buffer cushion (5760 frames = 46,080 bytes) to prevent starvation under Linux CPU scheduler jitter
 constexpr int kTargetQueuedBytes = (int(kRate) * 12 / 100) * 2 * int(sizeof(float));
@@ -27,8 +28,20 @@ std::atomic<bool> g_running{false};
 SDL_AudioStream* g_stream = nullptr;
 std::thread g_audio_thread;
 
+// Musical soft-knee limiter: linear response below 0.65f (zero distortion),
+// smoothly saturates towards 1.0f via tanh without flat-top clipping distortion.
+inline float SoftLimit(float x) {
+    if (x > 0.65f) {
+        return 0.65f + 0.35f * std::tanh((x - 0.65f) / 0.35f);
+    }
+    if (x < -0.65f) {
+        return -0.65f - 0.35f * std::tanh((-x - 0.65f) / 0.35f);
+    }
+    return x;
+}
+
 // L = (FL + 0.707 C + 0.707 BL) * scale and R = (FR + 0.707 C + 0.707 BR) * scale.
-// Clamped to [-1.0f, 1.0f] to prevent integer wrap-around and DAC digital clipping on loud voice/sound transients.
+// Processed through soft-knee limiter to prevent harsh digital clipping pops during race engine peaks.
 void Fold(const float* in, uint32_t frames, bool mono, std::vector<float>& out) {
     for (uint32_t i = 0; i < frames; i++) {
         const float* f = in + size_t(i) * kChannels;
@@ -36,8 +49,8 @@ void Fold(const float* in, uint32_t frames, bool mono, std::vector<float>& out) 
         float l = (f[FrontLeft] + c + f[BackLeft] * kCentreFold) * kDownmixScale;
         float r = (f[FrontRight] + c + f[BackRight] * kCentreFold) * kDownmixScale;
         if (mono) l = r = (l + r) * 0.5f;
-        out.push_back(std::clamp(l, -1.0f, 1.0f));
-        out.push_back(std::clamp(r, -1.0f, 1.0f));
+        out.push_back(SoftLimit(l));
+        out.push_back(SoftLimit(r));
     }
 }
 
@@ -63,7 +76,9 @@ void StartOutput(std::function<void(float*, uint32_t)> render) {
         LOGE("audio: SDL audio unavailable, no sound: %s", SDL_GetError());
         return;
     }
-    SDL_SetHint(SDL_HINT_AUDIO_DEVICE_SAMPLE_FRAMES, "1024");
+    if (!SDL_GetHint(SDL_HINT_AUDIO_DEVICE_SAMPLE_FRAMES)) {
+        SDL_SetHint(SDL_HINT_AUDIO_DEVICE_SAMPLE_FRAMES, "1024");
+    }
     SDL_AudioSpec spec{SDL_AUDIO_F32, 2, int(kRate)};
     // Open stream WITHOUT callback: we feed it from our own dedicated thread, decoupling
     // DirectSound mixing and g_lock contention from OS real-time audio driver deadlines.
