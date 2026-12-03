@@ -2,7 +2,7 @@
 
 🇮🇩 **Bahasa Indonesia**: lihat [README.id.md](README.id.md)
 
-[![Release: v0.1.14](https://img.shields.io/badge/Release-v0.1.14-blue.svg)](https://github.com/Katon17/nfsmw-linux/releases)
+[![Release: v0.1.15](https://img.shields.io/badge/Release-v0.1.15-blue.svg)](https://github.com/Katon17/nfsmw-linux/releases)
 [![Platform: Linux x86_64](https://img.shields.io/badge/Platform-Linux%20x86__64-orange.svg)](https://kernel.org)
 [![Target: Linux Mint / Ubuntu / Debian](https://img.shields.io/badge/Target-Linux%20Mint%20%7C%20Ubuntu%20%7C%20Debian-87cf3e.svg)](https://linuxmint.com)
 [![Graphics: Vulkan 1.1](https://img.shields.io/badge/Graphics-Vulkan%201.1-red.svg)](https://www.vulkan.org/)
@@ -64,7 +64,7 @@ cd nfsmw-linux
 ./build-from-source.sh --deb
 ```
 
-The compiled package is saved to `release/nfsmw-linux_0.1.14_amd64.deb`.
+The compiled package is saved to `release/nfsmw-linux_0.1.15_amd64.deb`.
 
 ---
 

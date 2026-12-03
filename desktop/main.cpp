@@ -335,12 +335,15 @@ void ApplyWindowMode() {
     if (s.display_mode == app::DisplayMode::Windowed) {
         SDL_SetWindowFullscreen(g_window, false);
         SDL_SetWindowBordered(g_window, true);
+        SDL_SetWindowResizable(g_window, true);
+        SDL_SetWindowMinimumSize(g_window, 320, 180);
         int w = s.width ? int(s.width) : 1280, h = s.height ? int(s.height) : 720;
         SDL_SetWindowSize(g_window, w, h);
         SDL_SetWindowPosition(g_window, SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED);
     } else if (s.display_mode == app::DisplayMode::Borderless) {
         SDL_SetWindowFullscreen(g_window, false);
         SDL_SetWindowBordered(g_window, false);
+        SDL_SetWindowResizable(g_window, true);
         SDL_DisplayID d = SDL_GetDisplayForWindow(g_window);
         const SDL_DisplayMode* m = SDL_GetDesktopDisplayMode(d);
         if (m) {
@@ -363,6 +366,7 @@ void Dispatch(const SDL_Event& e) {
     switch (e.type) {
         case SDL_EVENT_QUIT:
         case SDL_EVENT_TERMINATING:
+            app::Save();
             logx::Flush();
             kernel::Shutdown(0);
             break;
@@ -374,7 +378,22 @@ void Dispatch(const SDL_Event& e) {
         case SDL_EVENT_WINDOW_SHOWN:
         case SDL_EVENT_WINDOW_MAXIMIZED:
             SetForeground(true);
+            g_surface_epoch++;
             break;
+        case SDL_EVENT_WINDOW_RESIZED:
+        case SDL_EVENT_WINDOW_PIXEL_SIZE_CHANGED: {
+            int w = 0, h = 0;
+            SDL_GetWindowSize(g_window, &w, &h);
+            if (w > 0 && h > 0) {
+                app::Settings& s = app::Get();
+                if (s.display_mode == app::DisplayMode::Windowed) {
+                    s.width = uint32_t(w);
+                    s.height = uint32_t(h);
+                }
+                g_surface_epoch++;
+            }
+            break;
+        }
         case SDL_EVENT_USER:
             ApplyWindowMode();
             return;
@@ -409,7 +428,7 @@ void Dispatch(const SDL_Event& e) {
 }  // namespace
 
 int main(int, char**) {
-    SDL_SetAppMetadata("Need for Speed: Most Wanted (Black Edition)", "0.1.14", "nfsmw-linux");
+    SDL_SetAppMetadata("Need for Speed: Most Wanted (Black Edition)", "0.1.15", "nfsmw-linux");
     SDL_SetHint(SDL_HINT_TOUCH_MOUSE_EVENTS, "0");
     SDL_SetHint(SDL_HINT_MOUSE_TOUCH_EVENTS, "0");
     SDL_SetHint(SDL_HINT_VIDEO_ALLOW_SCREENSAVER, "0");
@@ -439,11 +458,11 @@ int main(int, char**) {
     }
     bool windowed = set.display_mode == app::DisplayMode::Windowed;
     int ww = windowed && set.width ? int(set.width) : 1280, wh = windowed && set.height ? int(set.height) : 720;
-    SDL_WindowFlags win_flags = SDL_WINDOW_VULKAN | SDL_WINDOW_HIGH_PIXEL_DENSITY;
+    SDL_WindowFlags win_flags = SDL_WINDOW_VULKAN | SDL_WINDOW_HIGH_PIXEL_DENSITY | SDL_WINDOW_RESIZABLE;
     if (windowed) {
-        win_flags |= SDL_WINDOW_RESIZABLE;
+        // windowed resizable
     } else if (set.display_mode == app::DisplayMode::Borderless) {
-        win_flags |= SDL_WINDOW_BORDERLESS | SDL_WINDOW_RESIZABLE;
+        win_flags |= SDL_WINDOW_BORDERLESS;
         const SDL_DisplayMode* dm = SDL_GetCurrentDisplayMode(SDL_GetPrimaryDisplay());
         if (dm) { ww = dm->w; wh = dm->h; }
     } else {
@@ -454,6 +473,7 @@ int main(int, char**) {
         LOGE("app: no window: %s", SDL_GetError());
         return 1;
     }
+    SDL_SetWindowMinimumSize(g_window, 320, 180);
 
     app::GameFiles game;
     if (!app::FindGame(game)) {
