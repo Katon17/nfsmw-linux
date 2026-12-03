@@ -52,7 +52,7 @@ Sudah dites jalan lancar di Linux Mint, Ubuntu, Pop!_OS, MX Linux, Zorin OS, dan
 
 ## 🎮 Kontrol
 
-Game ini pakai tombol WASD untuk stir dan gas, serta Spasi untuk rem tangan. Gamepad standar langsung terdeteksi otomatis. Untuk mengubah konfigurasi tombol, tekan F10 saat game berjalan. Tekan F11 atau Alt+Enter untuk berganti antara mode layar penuh dan jendela (atau jalankan dengan `nfsmw-linux --windowed`).
+Game ini pakai tombol WASD untuk stir dan gas, serta Spasi untuk rem tangan. Gamepad standar langsung terdeteksi otomatis. Untuk mengubah konfigurasi tombol dan tampilan grafis/jendela (Layar Penuh / Jendela / Jendela Tanpa Bingkai), buka menu **Options -> Graphics** di dalam game atau tekan **F10**. Anda juga bisa beralih instan dengan tombol **F11** atau **Alt+Enter** (atau jalankan dengan `nfsmw-linux --windowed`).
 
 ---
 

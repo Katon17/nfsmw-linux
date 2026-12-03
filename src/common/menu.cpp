@@ -244,7 +244,7 @@ void Changed() {
     Save();
 }
 
-enum RowId { kRenderResolution, kMaxFps, kVsync, kFpsCounter, kAniso, kAudioOutput, kLanguage, kGyro,
+enum RowId { kDisplayMode, kRenderResolution, kMaxFps, kVsync, kFpsCounter, kAniso, kAudioOutput, kLanguage, kGyro,
              kGyroSensitivity, kTouchOpacity, kTouchSize, kTouchEdit, kCheckUpdates, kAspectRatio, kScreenFilter,
              kAntiAliasing, kFpsPosition, kFpsTemps, kStickMode, kBloom, kFog, kDonate, kKofi, kGithub, kYoutube, kFpsUsage,
              kReflections, kParticles, kRain, kRainDrops, kShadows, kRoadReflections,
@@ -257,6 +257,7 @@ using rows::Row;
 // the recomp's settings in pages of their own, grouped within; the game's options menu shows the headings too
 constexpr Row kGraphicsRows[] = {
     {Kind::Heading, -1, "DISPLAY"},
+    {Kind::Value, kDisplayMode, "DISPLAY MODE"},
     {Kind::Value, kRenderResolution, "RENDER RESOLUTION"},
     {Kind::Value, kAspectRatio, "ASPECT RATIO"},
     {Kind::Heading, -1, "PERFORMANCE"},
@@ -380,6 +381,21 @@ bool* ToggleFlag(Settings& s, int id) {
 bool StepDisplayRow(int id, int step, Settings& s, char (&text)[64]) {
     game::Options& o = game::Opt();
     switch (id) {
+        case kDisplayMode: {
+            constexpr DisplayMode modes[] = {DisplayMode::Fullscreen, DisplayMode::Borderless, DisplayMode::Windowed};
+            constexpr const char* const names[] = {"FULLSCREEN", "BORDERLESS", "WINDOWED"};
+            int cur = 0;
+            for (size_t i = 0; i < std::size(modes); i++) {
+                if (s.display_mode == modes[i]) cur = int(i);
+            }
+            if (step) {
+                cur = StepIndex(cur, step, int(std::size(modes)));
+                s.display_mode = modes[cur];
+                ApplyDisplay();
+            }
+            std::snprintf(text, sizeof(text), "%s", names[cur]);
+            return true;
+        }
         case kRenderResolution: {
             // 20% to 200% in steps of 5
             if (step) s.render_percent = uint32_t(StepRange(int(s.render_percent), 20, 200, 5, step));
@@ -547,6 +563,7 @@ void RestoreDefaults(int page) {
     o.keys = keep.keys;
     o.pad = keep.pad;
     Changed();
+    ApplyDisplay();
 }
 
 // the row being rebound, -1 when idle; its keys must be released before the next press binds

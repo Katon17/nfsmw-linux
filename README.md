@@ -52,7 +52,7 @@ Tested and working on Linux Mint, Ubuntu, Pop!_OS, MX Linux, Zorin OS, and Debia
 
 ## 🎮 Controls
 
-Driving uses WASD for steering and throttle, and Spacebar for the handbrake. Standard gamepads are detected automatically upon connecting. Press F10 while the game is running to customize key bindings. Press F11 or Alt+Enter to switch between fullscreen and windowed mode (or launch with `nfsmw-linux --windowed`).
+Driving uses WASD for steering and throttle, and Spacebar for the handbrake. Standard gamepads are detected automatically upon connecting. To configure controls, display modes (Fullscreen / Borderless / Windowed), or graphics settings, go to **Options -> Graphics** in-game or press **F10**. You can also toggle instantly with **F11** or **Alt+Enter** (or launch with `nfsmw-linux --windowed`).
 
 ---
 

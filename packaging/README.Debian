@@ -62,9 +62,12 @@ Controls:
 
 Windowed Mode:
 --------------
-You can toggle between Fullscreen and Windowed mode at any time using F11 or Alt+Enter,
-or launch directly in windowed mode from the terminal or application menu shortcut:
-  nfsmw-linux --windowed
+You can configure Windowed, Borderless, or Fullscreen mode directly inside the game:
+  • In-Game Menu: Options -> Graphics -> Display Mode
+  • Settings Overlay: Press F10 -> Graphics -> Display Mode
+  • Quick Toggle: Press F11 or Alt+Enter at any time
+  • Command Line: nfsmw-linux --windowed
+  • Desktop Menu: Right-click application shortcut -> "Play in Windowed Mode"
 
 Credits & AI Collaboration:
 ---------------------------

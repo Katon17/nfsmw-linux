@@ -338,11 +338,25 @@ void ApplyWindowMode() {
         int w = s.width ? int(s.width) : 1280, h = s.height ? int(s.height) : 720;
         SDL_SetWindowSize(g_window, w, h);
         SDL_SetWindowPosition(g_window, SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED);
+    } else if (s.display_mode == app::DisplayMode::Borderless) {
+        SDL_SetWindowFullscreen(g_window, false);
+        SDL_SetWindowBordered(g_window, false);
+        SDL_DisplayID d = SDL_GetDisplayForWindow(g_window);
+        const SDL_DisplayMode* m = SDL_GetDesktopDisplayMode(d);
+        if (m) {
+            SDL_SetWindowSize(g_window, m->w, m->h);
+            SDL_SetWindowPosition(g_window, 0, 0);
+        } else {
+            SDL_SetWindowFullscreenMode(g_window, nullptr);
+            SDL_SetWindowFullscreen(g_window, true);
+        }
     } else {
+        SDL_SetWindowBordered(g_window, true);
         SDL_SetWindowFullscreenMode(g_window, nullptr);
         SDL_SetWindowFullscreen(g_window, true);
     }
-    LOGI("app: %s", s.display_mode == app::DisplayMode::Windowed ? "windowed" : "fullscreen");
+    g_surface_epoch++;
+    LOGI("app: %s", s.display_mode == app::DisplayMode::Windowed ? "windowed" : (s.display_mode == app::DisplayMode::Borderless ? "borderless" : "fullscreen"));
 }
 
 void Dispatch(const SDL_Event& e) {
@@ -415,13 +429,27 @@ int main(int, char**) {
     app::LogSystem();
 
     std::string title = Utf8(app::kGame.title);
-    const app::Settings& set = app::Get();
-    bool windowed = set.display_mode == app::DisplayMode::Windowed || std::getenv("NFSMW_WINDOWED") ||
-                    std::getenv("BLACK_WINDOWED");
+    app::Settings& set = app::Get();
+    if (std::getenv("NFSMW_WINDOWED") || std::getenv("BLACK_WINDOWED")) {
+        set.display_mode = app::DisplayMode::Windowed;
+    } else if (std::getenv("NFSMW_BORDERLESS")) {
+        set.display_mode = app::DisplayMode::Borderless;
+    } else if (std::getenv("NFSMW_FULLSCREEN")) {
+        set.display_mode = app::DisplayMode::Fullscreen;
+    }
+    bool windowed = set.display_mode == app::DisplayMode::Windowed;
     int ww = windowed && set.width ? int(set.width) : 1280, wh = windowed && set.height ? int(set.height) : 720;
-    g_window = SDL_CreateWindow(title.c_str(), ww, wh,
-                                (windowed ? SDL_WINDOW_RESIZABLE : SDL_WINDOW_FULLSCREEN) | SDL_WINDOW_VULKAN |
-                                    SDL_WINDOW_HIGH_PIXEL_DENSITY);
+    SDL_WindowFlags win_flags = SDL_WINDOW_VULKAN | SDL_WINDOW_HIGH_PIXEL_DENSITY;
+    if (windowed) {
+        win_flags |= SDL_WINDOW_RESIZABLE;
+    } else if (set.display_mode == app::DisplayMode::Borderless) {
+        win_flags |= SDL_WINDOW_BORDERLESS | SDL_WINDOW_RESIZABLE;
+        const SDL_DisplayMode* dm = SDL_GetCurrentDisplayMode(SDL_GetPrimaryDisplay());
+        if (dm) { ww = dm->w; wh = dm->h; }
+    } else {
+        win_flags |= SDL_WINDOW_FULLSCREEN;
+    }
+    g_window = SDL_CreateWindow(title.c_str(), ww, wh, win_flags);
     if (!g_window) {
         LOGE("app: no window: %s", SDL_GetError());
         return 1;
