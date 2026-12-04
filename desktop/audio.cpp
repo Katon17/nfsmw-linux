@@ -19,8 +19,9 @@ namespace {
 constexpr float kCentreFold = 0.707f;
 constexpr float kDownmixScale = 0.60f;    // increased dynamic headroom for multi-car race engine sums
 constexpr uint32_t kBlock = kRate / 100;  // frames the mixer renders a call: 10 ms (480 frames)
-// 120 ms buffer cushion (5760 frames = 46,080 bytes) to prevent starvation under Linux CPU scheduler jitter
-constexpr int kTargetQueuedBytes = (int(kRate) * 12 / 100) * 2 * int(sizeof(float));
+// 150 ms buffer cushion (7,200 frames = 57,600 bytes) to prevent starvation under Linux CPU scheduler jitter
+constexpr uint32_t kCushionMs = 150;
+constexpr int kTargetQueuedBytes = (int(kRate) * int(kCushionMs) / 1000) * 2 * int(sizeof(float));
 
 std::atomic<uint32_t> g_mode{kOutputAuto};
 std::atomic<bool> g_paused{false};
@@ -87,18 +88,18 @@ void StartOutput(std::function<void(float*, uint32_t)> render) {
         LOGE("audio: no output device, no sound: %s", SDL_GetError());
         return;
     }
-    LOGI("audio: %s output through %s (decoupled worker thread, 120ms cushion)",
+    LOGI("audio: %s output through %s (decoupled worker thread, 150ms cushion)",
          IsSurround() ? "5.1 folded to stereo" : "stereo", SDL_GetCurrentAudioDriver());
 
     g_running = true;
     g_audio_thread = std::thread([render = std::move(render)] {
-        SDL_SetCurrentThreadPriority(SDL_THREAD_PRIORITY_HIGH);
+        SDL_SetCurrentThreadPriority(SDL_THREAD_PRIORITY_TIME_CRITICAL);
         std::vector<float> mix(kBlock * kChannels);
         std::vector<float> out;
         out.reserve(kBlock * 2);
 
-        // Pre-fill stream with 120 ms cushion so audio starts smoothly without an initial underrun pop
-        for (int i = 0; i < 12; i++) {
+        // Pre-fill stream with cushion so audio starts smoothly without an initial underrun pop
+        for (uint32_t i = 0; i < kCushionMs / 10; i++) {
             render(mix.data(), kBlock);
             Fold(mix.data(), kBlock, g_mode == kOutputMono, out);
             SDL_PutAudioStreamData(g_stream, out.data(), int(out.size() * sizeof(float)));
@@ -114,14 +115,20 @@ void StartOutput(std::function<void(float*, uint32_t)> render) {
             }
 
             int queued = SDL_GetAudioStreamQueued(g_stream);
-            if (queued < kTargetQueuedBytes) {
+            if (queued < 0) queued = 0;
+
+            // Continually replenish the stream cushion whenever it falls below target to completely
+            // eliminate buffer starvation crackling under heavy CPU load (FMV videos and multi-car races).
+            while (queued < kTargetQueuedBytes && g_running && !g_paused) {
                 render(mix.data(), kBlock);
                 Fold(mix.data(), kBlock, g_mode == kOutputMono, out);
                 SDL_PutAudioStreamData(g_stream, out.data(), int(out.size() * sizeof(float)));
                 out.clear();
-            } else {
-                std::this_thread::sleep_for(std::chrono::milliseconds(4));
+                queued = SDL_GetAudioStreamQueued(g_stream);
+                if (queued < 0) break;
             }
+
+            std::this_thread::sleep_for(std::chrono::milliseconds(2));
         }
     });
     g_audio_thread.detach();
