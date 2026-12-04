@@ -432,7 +432,7 @@ int main(int, char**) {
     setenv("PULSE_LATENCY_MSEC", "1024/48000", 0);
     setenv("PIPEWIRE_LATENCY", "1024/48000", 0);
 
-    SDL_SetAppMetadata("Need for Speed: Most Wanted (Black Edition)", "0.1.15", "nfsmw-linux");
+    SDL_SetAppMetadata("Need for Speed: Most Wanted (Black Edition)", "0.1.16", "nfsmw-linux");
     SDL_SetHint(SDL_HINT_TOUCH_MOUSE_EVENTS, "0");
     SDL_SetHint(SDL_HINT_MOUSE_TOUCH_EVENTS, "0");
     SDL_SetHint(SDL_HINT_VIDEO_ALLOW_SCREENSAVER, "0");
