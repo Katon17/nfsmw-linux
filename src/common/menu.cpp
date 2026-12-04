@@ -284,13 +284,8 @@ constexpr Row kGraphicsRows[] = {
 };
 
 constexpr Row kTouchRows[] = {
-    {Kind::Heading, -1, "TOUCH & HUD"},
-    {Kind::Value, kGyro, "STEERING"},
-    {Kind::Value, kGyroSensitivity, "TILT ANGLE"},
-    {Kind::Value, kStickMode, "STICK MODE"},
-    {Kind::Value, kTouchOpacity, "CONTROLS OPACITY"},
-    {Kind::Value, kTouchSize, "CONTROLS SIZE"},
-    {Kind::Link, kTouchEdit, "EDIT CONTROLS POSITION"},
+    {Kind::Heading, -1, "HUD LAYOUT"},
+    {Kind::Link, kTouchEdit, "CUSTOMIZE HUD LAYOUT"},
 };
 
 // LANGUAGE is the settings panel's: the game takes its own from the console's language
@@ -530,7 +525,7 @@ std::string KeyText(std::string keys) {
 }
 
 // as options_menu.cpp's captions
-const char* const kPages[] = {"GRAPHICS", "TOUCH CONTROLS", "GENERAL", "KEYBOARD", "CONTROLLER", "CREDITS", "CHEATS"};
+const char* const kPages[] = {"GRAPHICS", "HUD LAYOUT", "GENERAL", "KEYBOARD", "CONTROLLER", "CREDITS", "CHEATS"};
 constexpr int kSettingsPage = 0;
 constexpr int kTouchPage = 1;
 constexpr int kGeneralPage = 2;

@@ -87,6 +87,7 @@ constexpr Entry kEntries[] = {
     {"RACE INFO", {u"Infos de course", u"Renninfo", u"Info gara", u"Info de carrera", u"Info balapan"}},
     {"EA TRAX", {{}, {}, {}, {}, u"EA Trax"}},
     {"EDIT CONTROLS POSITION", {{}, {}, {}, {}, u"Ubah posisi kontrol"}},
+    {"HUD LAYOUT", {u"Disposition du HUD", u"HUD-Layout", u"Layout HUD", u"Diseño del HUD", u"Tata Letak HUD"}},
     {"CUSTOMIZE HUD LAYOUT", {u"Disposition du HUD", u"HUD-Layout anpassen", u"Layout HUD", u"Ajustar HUD", u"Atur Posisi HUD"}},
     {"TOUCH & HUD", {u"Tactile et HUD", u"Touch & HUD", u"Touch e HUD", u"Táctil y HUD", u"Sentuh & HUD"}},
     {"STEERING", {{}, {}, {}, {}, u"Kemudi"}},
@@ -173,9 +174,11 @@ constexpr Entry kEntries[] = {
     {"Press a button on the controller to bind, wait 5 seconds to cancel", {u"Appuyez sur un bouton de la manette, attendez 5 secondes pour annuler", u"Controller-Taste drücken, 5 Sekunden warten bricht ab", u"Premi un pulsante del controller, attendi 5 secondi per annullare", u"Pulsa un botón del mando, espera 5 segundos para cancelar", u"Tekan tombol di controller untuk mengatur, tunggu 5 detik untuk batal"}},
     {"Right click or Delete restores the default", {u"Clic droit ou Suppr pour rétablir la valeur par défaut", u"Rechtsklick oder Entf stellt den Standard wieder her", u"Clic destro o Canc per ripristinare il predefinito", u"Clic derecho o Supr para restaurar el predeterminado", u"Klik kanan atau Delete untuk kembali ke bawaan"}},
 
-    // the touch layout editor
-    {"RESET", {{}, {}, {}, {}, u"Atur ulang"}},
-    {"CANCEL", {{}, {}, {}, {}, u"Batal"}},
+    // the HUD layout editor
+    {"RESET", {u"Réinitialiser", u"Zurücksetzen", u"Ripristina", u"Restablecer", u"Atur ulang"}},
+    {"CANCEL", {u"Annuler", u"Abbrechen", u"Annulla", u"Cancelar", u"Batal"}},
+    {"SAVE", {u"Enregistrer", u"Speichern", u"Salva", u"Guardar", u"Simpan"}},
+    {"DRAG HUD BOXES TO REPOSITION", {u"Faites glisser les éléments du HUD", u"HUD-Elemente zum Verschieben ziehen", u"Trascina gli elementi HUD", u"Arrastra los elementos del HUD", u"Geser kotak HUD untuk mengatur posisi"}},
     {"HIDE", {{}, {}, {}, {}, u"Sembunyikan"}},
     {"SHOW", {{}, {}, {}, {}, u"Tampilkan"}},
     {"DONE", {{}, {}, {}, {}, u"Selesai"}},

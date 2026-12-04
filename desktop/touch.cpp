@@ -654,10 +654,7 @@ void EnsureLayout() {
 }
 
 void OpenEditor() {
-    g_before = g_layout;
-    g_before_opacity = g_opacity;
     g_hud_before = g_hud;
-    g_selected = -1;
     g_hud_selected = -1;
     g_editing = true;
 }
@@ -787,27 +784,24 @@ void Extent(size_t i, float& hw, float& hh) {
     hw = hh * (s == Shape::Tab ? kTabAspect : s == Shape::Pill ? kPillAspect : s == Shape::Pedal ? kPedalAspect : 1.0f);
 }
 
-// the editor's bar at the top: Reset, smaller and bigger for the picked control, hide or show it, Cancel, Done, in
-// screen shares
-constexpr const char* kBarLabels[] = {"RESET", "-", "+", "HIDE", "CANCEL", "DONE"};
-enum { kBarReset, kBarSmaller, kBarBigger, kBarHide, kBarCancel, kBarDone, kBarCount };
-constexpr float kBarY = 0.17f, kBarH = 0.09f, kBarW = 0.13f, kBarGap = 0.02f;
-constexpr float kBarSizeW = 0.07f;                       // the - and + buttons
+// the HUD layout editor's bar at the top: Reset, Cancel, Save
+constexpr const char* kBarLabels[] = {"RESET", "CANCEL", "SAVE"};
+enum { kBarReset, kBarCancel, kBarDone, kBarCount };
+constexpr float kBarY = 0.06f, kBarH = 0.065f, kBarW = 0.15f, kBarGap = 0.03f;
 constexpr float kMinRadius = 0.02f, kMaxRadius = 0.25f;  // a control's own radius, in screen heights
 constexpr float kSizeStep = 1.1f;                        // a tap on - or +
 
-float BarWidth(int i) { return i == kBarSmaller || i == kBarBigger ? kBarSizeW : kBarW; }
+float BarWidth(int) { return kBarW; }
 
 // the bar's button under a point, -1 for none
 int BarAt(float x, float y, float rect[4] = nullptr, int which = -1) {
     float w = Width(), h = Height();
-    float total = (kBarCount - 1) * kBarGap;
-    for (int i = 0; i < kBarCount; i++) total += BarWidth(i);
+    float total = float(kBarCount - 1) * kBarGap + float(kBarCount) * kBarW;
     float left = 0.5f - total / 2;
     for (int i = 0; i < kBarCount; i++) {
         float x0 = left * w, y0 = kBarY * h;
-        float x1 = x0 + BarWidth(i) * w, y1 = y0 + kBarH * h;
-        left += BarWidth(i) + kBarGap;
+        float x1 = x0 + kBarW * w, y1 = y0 + kBarH * h;
+        left += kBarW + kBarGap;
         if (i == which && rect) {
             rect[0] = x0, rect[1] = y0, rect[2] = x1, rect[3] = y1;
             return i;
@@ -818,11 +812,9 @@ int BarAt(float x, float y, float rect[4] = nullptr, int which = -1) {
 }
 
 void ResetLayout() {
-    g_layout = kRacing;
     g_hud = {};
     AutoFitHud();
     PublishHud();
-    g_selected = -1;
     g_hud_selected = -1;
 }
 
@@ -831,12 +823,9 @@ void CloseEditor(bool keep) {
         g_hud_custom = true;
         SaveLayout();
     } else {
-        g_layout = g_before;
-        g_opacity = g_before_opacity;
         g_hud = g_hud_before;
         PublishHud();
     }
-    g_selected = -1;
     g_hud_selected = -1;
     g_editing = false;
 }
@@ -1011,23 +1000,12 @@ void DragHud(size_t i, float dx, float dy) {
     PublishHud();
 }
 
-// the editor: a touch on the bar resets, resizes the picked control, cancels or saves; a second finger while one
-// drags a control pinches it bigger or smaller; on a control picks it up to move it, anywhere else lets go of the pick
+// the HUD editor: Reset, Cancel, Save; dragging moves the selected HUD box
 void EditDown(Finger& f, float x, float y) {
     int bar = BarAt(x, y);
     switch (bar) {
         case kBarReset:
             ResetLayout();
-            return;
-        case kBarSmaller:
-        case kBarBigger:
-            if (g_selected >= 0) {
-                float r = g_layout[size_t(g_selected)].r;
-                Resize(size_t(g_selected), bar == kBarBigger ? r * kSizeStep : r / kSizeStep);
-            }
-            return;
-        case kBarHide:
-            if (Hideable(g_selected)) g_layout[size_t(g_selected)].hidden = !g_layout[size_t(g_selected)].hidden;
             return;
         case kBarCancel:
             CloseEditor(false);
@@ -1038,41 +1016,12 @@ void EditDown(Finger& f, float x, float y) {
         default:
             break;
     }
-    for (const Finger& d : g_fingers) {
-        if (d.role != Role::Drag) continue;
-        // the span between the fingers and the control's size as the pinch began
-        f.role = Role::Pinch;
-        f.button = d.button;
-        f.x0 = std::max(std::hypot(x - d.x, y - d.y), 1.0f);
-        f.y0 = g_layout[d.button].r;
-        return;
+    g_hud_selected = HitHud(x, y);
+    if (g_hud_selected >= 0) {
+        f.role = Role::HudDrag;
+        f.button = size_t(g_hud_selected);
+        g_hud_drag_from = g_hud[f.button];
     }
-    // kPlaces for none: kButtonCount, HitButton's none, is the left stick's place
-    size_t b = HitButton(x, y);
-    if (b == kButtonCount) {
-        b = kPlaces;
-        for (size_t s : {kStick, kRStick}) {
-            float sx = g_layout[s].x * Width(), sy = g_layout[s].y * Height(), sr = Radius(s);
-            if (b == kPlaces && (x - sx) * (x - sx) + (y - sy) * (y - sy) <= sr * sr) b = s;
-        }
-    }
-    // else a HUD item, under the controls
-    if (b == kPlaces) {
-        g_selected = -1;
-        g_hud_selected = HitHud(x, y);
-        if (g_hud_selected >= 0) {
-            f.role = Role::HudDrag;
-            f.button = size_t(g_hud_selected);
-            g_hud_drag_from = g_hud[f.button];
-        }
-        return;
-    }
-    g_hud_selected = -1;
-    g_selected = int(b);
-    f.role = Role::Drag;
-    f.button = b;
-    f.x0 = x - g_layout[b].x * Width();
-    f.y0 = y - g_layout[b].y * Height();
 }
 
 // a finger's angle round the wheel's centre, degrees clockwise from the right
@@ -1232,6 +1181,10 @@ void KeyEvent(const SDL_KeyboardEvent& k) {
     if (!k.down) return;
     input::g_keyboard = true;
     input::g_touch = false;
+    if (touch::g_editing && vk == VK_ESCAPE) {
+        touch::CloseEditor(false);
+        return;
+    }
     if (logx::kVerbose && !k.repeat && vk == VK_F9) DumpGuest();
     if (!k.repeat && input::PanelKey(vk)) app::ToggleMenu();
     else if (vk == VK_ESCAPE && app::MenuOpen() && !app::Capturing()) app::ToggleMenu();
@@ -1369,13 +1322,7 @@ void Apply(int port, input::Pad& pad) {
 }
 
 bool Shown() {
-    static const bool forced = [] {
-        const char* t = std::getenv("NFSMW_TOUCH");
-        return t && *t == '1';
-    }();
-    if (forced) return !PadPlugged() || NowMs() - g_touch_ms < kShownMs;
-    // nfsmw-linux: on desktop, touch controls only show if touch was actually used recently
-    return g_touch_ms.load() != 0 && (NowMs() - g_touch_ms < kShownMs);
+    return false;
 }
 
 namespace {
@@ -1672,39 +1619,39 @@ void DrawOutline(ImDrawList* dl, size_t i, ImU32 colour, float th) {
     else dl->AddRect(ImVec2(cx - hw - k, cy - hh - k), ImVec2(cx + hw + k, cy + hh + k), colour, hh * 0.4f, 0, th * 1.5f);
 }
 
-// the editor's bar, drawn as the controls are: Reset, Cancel, Done, and what to do under it
+// the editor's bar at the top: Reset, Cancel, Save
 void DrawEditorBar(ImDrawList* dl, float th) {
     float h = Height();
     for (int i = 0; i < kBarCount; i++) {
         float r[4];
         BarAt(0, 0, r, i);
         bool done = i == kBarDone;
-        bool size = i == kBarSmaller || i == kBarBigger;
-        // - and + wait for a control to be picked, Hide for one that can be hidden
-        int alpha = (size && g_selected < 0) || (i == kBarHide && !Hideable(g_selected)) ? 90 : 240;
-        const char* label = i == kBarHide && Hideable(g_selected) && g_layout[size_t(g_selected)].hidden ? "SHOW"
-                                                                                                         : kBarLabels[i];
+        const char* label = kBarLabels[i];
+        int alpha = 230;
         dl->AddRectFilled(ImVec2(r[0], r[1]), ImVec2(r[2], r[3]),
                           done ? IM_COL32(150, 115, 45, 235) : IM_COL32(20, 18, 14, 225), h * 0.015f);
         dl->AddRect(ImVec2(r[0], r[1]), ImVec2(r[2], r[3]), IM_COL32(220, 180, 100, alpha), h * 0.015f, 0, th * 0.7f);
-        CentredText(dl, ImVec2((r[0] + r[2]) / 2, (r[1] + r[3]) / 2), h * (size ? 0.06f : 0.042f),
+        CentredText(dl, ImVec2((r[0] + r[2]) / 2, (r[1] + r[3]) / 2), h * 0.038f,
                     IM_COL32(255, 255, 255, alpha), app::Ui(label).c_str());
     }
-    CentredText(dl, ImVec2(Width() / 2, (kBarY + kBarH + 0.05f) * h), h * 0.036f, IM_COL32(255, 255, 255, 220),
-                app::Ui("DRAG TO MOVE, PINCH OR - + TO RESIZE").c_str());
+    CentredText(dl, ImVec2(Width() / 2, (kBarY + kBarH + 0.035f) * h), h * 0.032f, IM_COL32(255, 255, 255, 220),
+                app::Ui("DRAG HUD BOXES TO REPOSITION").c_str());
 }
 
 
-// the editor's boxes for the HUD's items, under the controls
+// the editor's boxes for the HUD's items
 void DrawHudBoxes(ImDrawList* dl, float th) {
     for (size_t i = 0; i < game::kHudItems; i++) {
         float cx, cy, hw, hh;
         HudRect(i, cx, cy, hw, hh);
         bool picked = int(i) == g_hud_selected;
-        ImU32 edge = picked ? IM_COL32(255, 200, 60, 255) : IM_COL32(240, 228, 205, 200);
-        dl->AddRectFilled(ImVec2(cx - hw, cy - hh), ImVec2(cx + hw, cy + hh), IM_COL32(20, 18, 14, 150), hh * 0.15f);
-        dl->AddRect(ImVec2(cx - hw, cy - hh), ImVec2(cx + hw, cy + hh), edge, hh * 0.15f, 0, th * (picked ? 1.5f : 1.0f));
-        CentredText(dl, ImVec2(cx, cy), std::min(hh * 0.3f, Height() * 0.036f), IM_COL32(255, 255, 255, 230),
+        ImU32 fill = picked ? IM_COL32(35, 28, 18, 210) : IM_COL32(15, 14, 12, 170);
+        ImU32 edge = picked ? IM_COL32(255, 180, 40, 255) : IM_COL32(220, 200, 160, 200);
+        float round = hh * 0.15f;
+        dl->AddRectFilled(ImVec2(cx - hw, cy - hh), ImVec2(cx + hw, cy + hh), fill, round);
+        dl->AddRect(ImVec2(cx - hw, cy - hh), ImVec2(cx + hw, cy + hh), edge, round, 0, th * (picked ? 1.8f : 1.0f));
+        CentredText(dl, ImVec2(cx, cy), std::min(hh * 0.32f, Height() * 0.036f),
+                    picked ? IM_COL32(255, 255, 255, 255) : IM_COL32(240, 228, 205, 220),
                     app::Ui(kHudLabels[i]).c_str());
     }
 }
@@ -1714,42 +1661,13 @@ void DrawHudBoxes(ImDrawList* dl, float th) {
 void Draw() {
     std::lock_guard lock(g_lock);
     EnsureLayout();
-    bool editing = g_editing;
+    if (!g_editing) return;
     float h = Height();
     float th = std::max(2.0f, h / 360.0f);
-    if (!editing && !Shown()) return;
     ImDrawList* dl = ImGui::GetForegroundDrawList();
-    if (editing) {
-        dl->AddRectFilled(ImVec2(0, 0), ImVec2(Width(), h), IM_COL32(0, 0, 0, 90));
-        DrawHudBoxes(dl, th);
-    }
-    for (size_t i = 0; i < kButtonCount; i++) {
-        const Button& b = kButtons[i];
-        if (!ButtonShown(i) || (app::MenuOpen() && b.press != kPanel && !editing)) continue;
-        float cx, cy;
-        Centre(i, cx, cy);
-        float r = Radius(i);
-        bool hidden = g_layout[i].hidden;
-        bool on = !editing && (g_pressed[i] || (b.press == kSteerWheel && g_wheel_held));
-        int fade = hidden ? 40 : 100;  // a hidden control shows faint in the editor
-        DrawControl(dl, i, on, fade, th);
-        if (editing && int(i) == g_selected) DrawOutline(dl, i, IM_COL32(255, 200, 60, 255), th);
-        if (editing && hidden) {
-            float k = r * 0.6f;
-            dl->AddLine(ImVec2(cx - k, cy - k), ImVec2(cx + k, cy + k), IM_COL32(255, 80, 60, 220), th);
-            dl->AddLine(ImVec2(cx - k, cy + k), ImVec2(cx + k, cy - k), IM_COL32(255, 80, 60, 220), th);
-        }
-    }
-    if (editing || (!FeMenu() && !app::MenuOpen() && game::Racing()))
-        for (size_t s : {kStick, kRStick}) DrawStick(dl, th, s);
-    if (editing) {
-        if (g_selected >= 0 && IsStick(size_t(g_selected))) {
-            size_t s = size_t(g_selected);
-            ImVec2 at(g_layout[s].x * Width(), g_layout[s].y * h);
-            dl->AddCircle(at, Radius(s) + th * 2, IM_COL32(255, 200, 60, 255), 64, th * 1.5f);
-        }
-        DrawEditorBar(dl, th);
-    }
+    dl->AddRectFilled(ImVec2(0, 0), ImVec2(Width(), h), IM_COL32(0, 0, 0, 110));
+    DrawHudBoxes(dl, th);
+    DrawEditorBar(dl, th);
 }
 
 // ---- the layout's settings, for the game's options (Recomp Settings, TOUCH); game thread, each saved at once
