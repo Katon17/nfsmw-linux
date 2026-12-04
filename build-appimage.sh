@@ -66,6 +66,8 @@ cat <<'EOF' > "$APPDIR/AppRun"
 #!/bin/bash
 HERE="$(dirname "$(readlink -f "${0}")")"
 export APPDIR="$HERE"
+export PULSE_LATENCY_MSEC="${PULSE_LATENCY_MSEC:-1024/48000}"
+export PIPEWIRE_LATENCY="${PIPEWIRE_LATENCY:-1024/48000}"
 exec "$HERE/usr/bin/nfsmw-linux" "$@"
 EOF
 chmod 755 "$APPDIR/AppRun"

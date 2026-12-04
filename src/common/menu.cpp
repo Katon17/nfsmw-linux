@@ -44,6 +44,7 @@ void StepStickMode(int step);
 const char* SteeringName();
 void StepSteering(int step);
 void EditLayout();
+void UpdateHudAspect();
 }  // namespace touch
 
 // native/update.cpp: the activity asks GitHub for a newer release and says what it found
@@ -241,6 +242,7 @@ void Flip(bool& on, int step) {
 // applies and saves
 void Changed() {
     audio::SetOutputMode(game::Opt().audio_output);
+    touch::UpdateHudAspect();
     Save();
 }
 
@@ -260,6 +262,7 @@ constexpr Row kGraphicsRows[] = {
     {Kind::Value, kDisplayMode, "DISPLAY MODE"},
     {Kind::Value, kRenderResolution, "RENDER RESOLUTION"},
     {Kind::Value, kAspectRatio, "ASPECT RATIO"},
+    {Kind::Link, kTouchEdit, "CUSTOMIZE HUD LAYOUT"},
     {Kind::Heading, -1, "PERFORMANCE"},
     {Kind::Value, kVsync, "VERTICAL SYNC"},
     {Kind::Value, kMaxFps, "MAX FRAME RATE"},
@@ -281,7 +284,7 @@ constexpr Row kGraphicsRows[] = {
 };
 
 constexpr Row kTouchRows[] = {
-    {Kind::Heading, -1, "TOUCH"},
+    {Kind::Heading, -1, "TOUCH & HUD"},
     {Kind::Value, kGyro, "STEERING"},
     {Kind::Value, kGyroSensitivity, "TILT ANGLE"},
     {Kind::Value, kStickMode, "STICK MODE"},
