@@ -36,6 +36,10 @@ A native port gives you a single Vulkan binary that runs on Linux directly. That
 |:---:|:---:|
 | ![Graphics Yellow Tint](screenshots/graphics_yellow_tint.png) | ![General Ko-fi Support](screenshots/general_kofi_support.png) |
 
+| Graphics: Customize HUD Layout Option | In-Game HUD Layout Editor |
+|:---:|:---:|
+| ![Graphics Customize HUD Option](screenshots/graphics_customize_hud_option.png) | ![HUD Layout Editor](screenshots/hud_layout_editor.png) |
+
 ---
 
 ## 🎮 Installation

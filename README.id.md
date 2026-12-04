@@ -36,6 +36,10 @@ Port native langsung menghasilkan satu biner Vulkan yang jalan di Linux tanpa em
 |:---:|:---:|
 | ![Grafis Yellow Tint](screenshots/graphics_yellow_tint.png) | ![Dukungan Donasi Ko-fi](screenshots/general_kofi_support.png) |
 
+| Menu Grafis: Opsi Atur Posisi HUD | Mode Editor Tata Letak HUD In-Game |
+|:---:|:---:|
+| ![Menu Grafis Opsi Atur Posisi HUD](screenshots/graphics_customize_hud_option.png) | ![Mode Editor Tata Letak HUD In-Game](screenshots/hud_layout_editor.png) |
+
 ---
 
 ## 🎮 Cara Pasang
