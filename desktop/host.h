@@ -1,6 +1,7 @@
 #pragma once
 // What the Linux host's parts share: the window, the app's lifecycle and the event routing
 #include <cstdint>
+#include <filesystem>
 
 union SDL_Event;
 struct SDL_Window;
@@ -17,6 +18,12 @@ uint32_t SurfaceEpoch();
 // the window's drawable size in pixels (SDL_GetWindowSizeInPixels)
 void WindowPixels(int& width, int& height);
 }  // namespace host
+
+// the saves checked as the game checks them, backed up when good and put back from a backup when a write was cut short
+// (saves.cpp); before the game boots
+namespace saves {
+void Guard(const std::filesystem::path& hdd);
+}
 
 // controllers through SDL (input.cpp)
 namespace input {

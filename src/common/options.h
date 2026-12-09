@@ -6,6 +6,8 @@
 #include <map>
 #include <string>
 
+struct X86Context;
+
 // the game's own settings, in the settings file through app::kGame.options
 namespace game {
 
@@ -38,6 +40,8 @@ struct Options {
     bool rain = true;         // the falling rain, src/game/game.cpp
     bool rain_drops = true;   // the drops on the screen in the rain, the same
     bool yellow_tint = true;  // the game's yellow colour grading, src/game/game.cpp greys it when off
+    bool night_mode = false;   // night time visual mod: nocturnal grading, headlights, dark sky, src/game/game.cpp
+    bool shader_preload = false;  // desktop/vulkan.cpp makes earlier runs' shaders and pipelines at the start
     // cheats, src/game/game.cpp's ApplyCheats
     bool cheat_nos = false;           // the nitrous never runs out
     bool cheat_speedbreaker = false;  // the speedbreaker never runs out
@@ -67,5 +71,7 @@ void WidenAspect();         // src/game/game.cpp: game thread, at each present
 void ApplyGraphicsSwitches();  // src/game/game.cpp: game thread, at each present
 void ApplyCheats();            // src/game/game.cpp: game thread, at each present
 bool Racing();    // src/game/game.cpp, any thread: the game flow is in a race (free roam too), not loading or the front end
+void ModCarsFrame(X86Context& ctx);     // src/game/car_mods.cpp: game thread, at each present
+uint32_t ModCarTexture(X86Context& ctx, uint32_t hash);  // src/game/car_mods.cpp: an add-on's name texture, or 0
 
 }  // namespace game
