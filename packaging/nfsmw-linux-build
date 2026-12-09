@@ -188,10 +188,21 @@ while true; do
         else
             GAME_FILE="$(find_game_auto || true)"
             if [[ -z $GAME_FILE ]]; then
+                if [[ ! -t 0 ]]; then
+                    fail "Tidak ada terminal interaktif untuk memilih ISO. Jalankan dari terminal atau berikan path ISO sebagai argumen."
+                fi
                 read -e -p "Masukkan jalur lengkap ke file .iso game Anda: " GAME_FILE
             fi
         fi
     fi
+
+    GAME_FILE="${GAME_FILE#"${GAME_FILE%%[![:space:]]*}"}"
+    GAME_FILE="${GAME_FILE%"${GAME_FILE##*[![:space:]]}"}"
+    if [[ ( $GAME_FILE == \"*\" && $GAME_FILE == *\" ) || ( $GAME_FILE == \'*\' && $GAME_FILE == *\' ) ]]; then
+        GAME_FILE="${GAME_FILE:1:-1}"
+    fi
+    [[ $GAME_FILE == "~" ]] && GAME_FILE="$HOME"
+    [[ $GAME_FILE == "~/"* ]] && GAME_FILE="$HOME/${GAME_FILE#"~/"}"
 
     [[ -n $GAME_FILE ]] || fail "Tidak ada file ISO yang dipilih."
     GAME_FILE=$(realpath "$GAME_FILE" 2>/dev/null || echo "$GAME_FILE")
@@ -285,8 +296,8 @@ TOTAL=${#SOURCES[@]}
 (( TOTAL > 0 )) || fail "Tidak ada file sumber C++ yang dihasilkan di $GEN"
 
 if [[ -z $JOBS ]]; then
-    MEM_GB=$(awk '/MemAvailable/ {printf "%d", $2/1048576}' /proc/meminfo)
-    JOBS=$(( (MEM_GB - 1) / 3 ))
+    MEM_GB=$(awk '/MemAvailable/ {avail=$2} /SwapFree/ {swap=$2} END {printf "%d", (avail + swap/2)/1048576}' /proc/meminfo)
+    JOBS=$(( (MEM_GB - 1) / 2 ))
     (( JOBS < 1 )) && JOBS=1
     (( JOBS > $(nproc) )) && JOBS=$(nproc)
     # Steam Deck has 16GB unified RAM shared with VRAM; cap at 2 jobs to guarantee no OOM crash
