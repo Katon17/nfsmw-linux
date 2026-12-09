@@ -39,7 +39,7 @@ D="$PORTABLE_DIR/share"
 install -D -m 644 config/game.toml "$D/config/game.toml"
 (cd sdk && find runtime harness/compat -name '*.h' -exec install -D -m 644 {} "$D/sdk/{}" \;)
 cp -r sdk/xdk "$D/sdk/xdk"
-install -m 644 tools/xdvdfs.py "$D/tools/"
+install -m 644 tools/xdvdfs.py tools/car_mod.py "$D/tools/"
 
 # 4. Touch assets & desktop metadata
 if [[ -d assets/touch ]]; then
