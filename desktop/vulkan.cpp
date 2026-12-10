@@ -806,6 +806,11 @@ void FillSurfaceConstants(const State& s, GuestExtent size, DrawConstants& c) {
     c.surf[1] = float(size.h);
     c.surf[2] = 1.0f / s.zscale;
     Color(s.rs[kRsFogColor], c.fog_color);
+    if (game::Opt().night_mode) {
+        c.fog_color[0] *= 0.12f;
+        c.fog_color[1] *= 0.16f;
+        c.fog_color[2] *= 0.28f;
+    }
     c.misc[0] = float(SimpleState(s, kMAlphaRef) & 0xFF);
     c.misc[1] = SimpleState(s, kMAlphaTestEnable) ? float(CmpIndex(SimpleState(s, kMAlphaFunc))) : kAlphaTestAlways;
     c.misc[2] = float(CmpIndex(s.rs[kRsShadowFunc]));
