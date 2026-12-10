@@ -488,7 +488,9 @@ int main(int, char**) {
     InitUi();
     input::Init();
     if (app::kGame.window) app::kGame.window(g_window);
-    if (!kernel::Boot(std::move(game.xbe), IMAGE_XBE, game.dir.string(), (app::ExeDir() / "hdd").string())) {
+    std::filesystem::path hdd = app::ExeDir() / "hdd";
+    saves::Guard(hdd);
+    if (!kernel::Boot(std::move(game.xbe), IMAGE_XBE, game.dir.string(), hdd.string())) {
         std::string text = "The game failed to start, see the log in " + (app::ExeDir() / "logs").string();
         SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, Utf8(app::kGame.short_title).c_str(), text.c_str(), g_window);
         return 1;
