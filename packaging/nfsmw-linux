@@ -3,7 +3,7 @@
 # If the game has not been built yet, it automatically opens a file chooser to let you select your ISO.
 #
 # Usage:
-#   nfsmw-linux [--windowed] [--borderless] [--fullscreen] [--rebuild] [--change-iso]
+#   nfsmw-linux [--windowed] [--borderless] [--fullscreen] [--rebuild] [--change-iso] [--clean-cache] [--jobs N]
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -39,17 +39,29 @@ export NFSMW_HOME="$HOME_DIR"
 REBUILD=0
 CHANGE_ISO=0
 CLEAN_CACHE=0
+JOBS_FLAG=()
 ARGS=()
-for a in "$@"; do
-    case "$a" in
+while (($#)); do
+    case "$1" in
+        -h|--help)
+            sed -n 2,6p "$0" | sed 's/^# \{0,1\}//'
+            exit 0
+            ;;
         --windowed) export NFSMW_WINDOWED=1; export BLACK_WINDOWED=1 ;;
         --borderless) export NFSMW_BORDERLESS=1 ;;
         --fullscreen) export NFSMW_FULLSCREEN=1; unset NFSMW_WINDOWED; unset BLACK_WINDOWED ;;
         --rebuild) REBUILD=1 ;;
         --change-iso) CHANGE_ISO=1 ;;
         --clean-cache) CLEAN_CACHE=1 ;;
-        *) ARGS+=("$a") ;;
+        --jobs|-j)
+            shift
+            if [[ -n "${1:-}" ]]; then
+                JOBS_FLAG=(--jobs "$1")
+            fi
+            ;;
+        *) ARGS+=("$1") ;;
     esac
+    shift
 done
 
 # Clean temporary Xbox scratch cache partitions (X, Y, Z) on every launch, exactly
@@ -68,7 +80,7 @@ if [[ $REBUILD == 1 || $CHANGE_ISO == 1 || ! -x $HOME_DIR/bin/MOSTWANTED || $sta
     if command -v zenity >/dev/null 2>&1 || command -v kdialog >/dev/null 2>&1; then
         GUI_FLAG="--gui"
     fi
-    "$BUILD_BIN" $GUI_FLAG $([[ $REBUILD == 1 || $CHANGE_ISO == 1 ]] && echo --force) || exit 1
+    "$BUILD_BIN" $GUI_FLAG "${JOBS_FLAG[@]}" $([[ $REBUILD == 1 || $CHANGE_ISO == 1 ]] && echo --force) || exit 1
 fi
 
 if [[ ! -x $HOME_DIR/bin/MOSTWANTED ]]; then
