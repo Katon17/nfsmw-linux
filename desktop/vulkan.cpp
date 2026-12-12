@@ -1553,6 +1553,12 @@ bool VulkanBackend::CreateSwapchain() {
         w = int(caps.currentExtent.width);
         h = int(caps.currentExtent.height);
     }
+    if (caps.currentExtent.width != 0xFFFFFFFFu) {
+        w = int(caps.currentExtent.width);
+        h = int(caps.currentExtent.height);
+    }
+    w = std::clamp(w, int(caps.minImageExtent.width), int(std::max(caps.maxImageExtent.width, 1u)));
+    h = std::clamp(h, int(caps.minImageExtent.height), int(std::max(caps.maxImageExtent.height, 1u)));
     if (w <= 0 || h <= 0) return false;
     vsync_ = app::Get().vsync;
     uint32_t pn = 0;
