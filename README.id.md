@@ -3,6 +3,7 @@
 🇬🇧 **English version**: lihat [README.md](README.md)
 
 [![Rilis: v0.1.17](https://img.shields.io/badge/Release-v0.1.17-blue.svg)](https://github.com/Katon17/nfsmw-linux/releases)
+[![Listed on PlayPorted](https://playported.com/badge.svg)](https://playported.com/ports/3572-need-for-speed-most-wanted/)
 [![Platform: Linux x86_64](https://img.shields.io/badge/Platform-Linux%20x86__64-orange.svg)](https://kernel.org)
 [![Target: Linux Mint / Ubuntu / Debian](https://img.shields.io/badge/Target-Linux%20Mint%20%7C%20Ubuntu%20%7C%20Debian-87cf3e.svg)](https://linuxmint.com)
 [![Grafis: Vulkan 1.1](https://img.shields.io/badge/Graphics-Vulkan%201.1-red.svg)](https://www.vulkan.org/)
