@@ -49,6 +49,7 @@ constexpr Entry kEntries[] = {
     {"SCREEN RAINDROPS", {u"Gouttes de pluie à l'écran", u"Regentropfen auf dem Bildschirm", u"Gocce di pioggia sullo schermo", u"Gotas de lluvia en pantalla", u"Tetes hujan di layar"}},
     {"SHADER PRELOADING", {u"Préchargement des shaders", u"Shader vorladen", u"Precaricamento shader", u"Precarga de shaders", u"Muat shader di awal"}},
     {"YELLOW TINT", {u"Teinte jaune", u"Gelbstich", u"Tinta gialla", u"Tinte amarillo", u"Filter kuning"}},
+    {"NIGHT MODE", {u"Mode nuit", u"Nachtmodus", u"Modalità notte", u"Modo noche", u"Mode malam"}},
     {"BLOOM", {u"Flou lumineux", u"Bloom", u"Bloom", u"Resplandor", u"Bloom"}},
     {"DISPLAY MODE", {u"Mode d'affichage", u"Anzeigemodus", u"Modalità schermo", u"Modo de pantalla", u"Mode tampilan"}},
     {"WINDOW MODE", {u"Mode fenêtré", u"Fenstermodus", u"Modalità finestra", u"Modo ventana", u"Mode jendela"}},
