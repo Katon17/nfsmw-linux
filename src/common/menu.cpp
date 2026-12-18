@@ -251,7 +251,7 @@ enum RowId { kDisplayMode, kRenderResolution, kMaxFps, kVsync, kFpsCounter, kAni
              kAntiAliasing, kFpsPosition, kFpsTemps, kStickMode, kBloom, kFog, kDonate, kKofi, kGithub, kYoutube, kFpsUsage,
              kReflections, kParticles, kRain, kRainDrops, kShadows, kRoadReflections,
              kCheatNos, kCheatSpeedbreaker, kCheatCash, kCheatNoPolice, kCheatUnlockAll,
-             kSkipMovies, kExitGame, kYellowTint, kShaderPreload };
+             kSkipMovies, kExitGame, kYellowTint, kNightMode, kShaderPreload };
 
 using rows::Kind;
 using rows::Row;
@@ -281,6 +281,7 @@ constexpr Row kGraphicsRows[] = {
     {Kind::Value, kRain, "FALLING RAIN"},
     {Kind::Value, kRainDrops, "SCREEN RAINDROPS"},
     {Kind::Value, kYellowTint, "YELLOW TINT"},
+    {Kind::Value, kNightMode, "NIGHT MODE"},
     {Kind::Value, kScreenFilter, "SCREEN FILTER"},
 };
 
@@ -366,6 +367,7 @@ bool* ToggleFlag(Settings& s, int id) {
         case kRain: return &o.rain;
         case kRainDrops: return &o.rain_drops;
         case kYellowTint: return &o.yellow_tint;
+        case kNightMode: return &o.night_mode;
         case kShaderPreload: return &o.shader_preload;
         case kCheatNos: return &o.cheat_nos;
         case kCheatSpeedbreaker: return &o.cheat_speedbreaker;
