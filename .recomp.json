@@ -1,0 +1,45 @@
+{
+  "$schema": "https://recomp.fyi/schema/v1.json",
+  "game": "Need for Speed: Most Wanted",
+  "wikidata": "Q220365",
+  "system": "Xbox",
+  "type": "recomp",
+  "project": "nfsmw-linux",
+  "status": "released",
+  "targets": [
+    "Linux",
+    "Steam Deck"
+  ],
+  "toolchain": "XboxXBE-Recomp",
+  "approach": "Static recompilation of original Xbox XBE binary into native x86_64 C++ with SDL3 and Vulkan",
+  "original": {
+    "region": "USA",
+    "revision": "Black Edition",
+    "serial": "4541007B"
+  },
+  "maintainers": [
+    {
+      "name": "Katon Bagaskoro",
+      "link": "https://github.com/Katon17"
+    }
+  ],
+  "links": [
+    {
+      "label": "GitHub",
+      "url": "https://github.com/Katon17/nfsmw-linux"
+    },
+    {
+      "label": "Ko-fi",
+      "url": "https://ko-fi.com/katonbagaskoro"
+    },
+    {
+      "label": "Saweria",
+      "url": "https://saweria.co/Kabako"
+    },
+    {
+      "label": "PlayPorted",
+      "url": "https://playported.com/ports/3572-need-for-speed-most-wanted/"
+    }
+  ],
+  "notes": "Native Linux desktop and Steam Deck port of Need for Speed: Most Wanted (Black Edition) via Xbox static recompilation. Features native Vulkan rendering, automatic PipeWire/PulseAudio latency configuration, native 16:10 Hor+ widescreen support, and in-game HUD layout customization."
+}
